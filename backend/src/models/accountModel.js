@@ -26,6 +26,13 @@ export function listStudentAccounts(db) {
     .toArray();
 }
 
+export function findNamesByIds(db, ids) {
+  return db
+    .collection('accounts')
+    .find({ _id: { $in: ids } }, { projection: { name: 1 } })
+    .toArray();
+}
+
 export async function passwordFields(password) {
   const salt = randomBytes(16).toString('hex');
   const key = await deriveKey(password, salt, 64, {

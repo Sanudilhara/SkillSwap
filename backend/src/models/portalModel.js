@@ -7,6 +7,8 @@ export async function initializePortal(db) {
   await db
     .collection('notifications')
     .createIndex({ userId: 1, createdAt: -1 });
+  await db.collection('reviews').createIndex({ authorId: 1 });
+  await db.collection('reviews').createIndex({ recipientId: 1, createdAt: -1 });
 }
 
 export function findConnectionsForUser(db, userId) {
@@ -37,6 +39,14 @@ export function findReviewsForUser(db, userId) {
     .toArray();
 }
 
+export function findReceivedReviews(db, studentId) {
+  return db
+    .collection('reviews')
+    .find({ recipientId: studentId })
+    .sort({ createdAt: -1 })
+    .toArray();
+}
+
 export function findNotificationsForUser(db, userId) {
   return db
     .collection('notifications')
@@ -58,10 +68,16 @@ export function createConnection(db, connection) {
   return db.collection('connections').insertOne(connection);
 }
 
-export function updateConnection(db, id, expectedStatus, changes) {
+export function updateConnection(db, connection, changes) {
+  // A retried request reuses the pair ID. Match the request we authorized,
+  // including its direction and creation time, before changing it.
+  const { _id, status, senderId, recipientId, createdAt } = connection;
   return db
     .collection('connections')
-    .updateOne({ _id: id, status: expectedStatus }, { $set: changes });
+    .updateOne(
+      { _id, status, senderId, recipientId, createdAt },
+      { $set: changes },
+    );
 }
 
 export function createMessage(db, message) {

@@ -118,8 +118,8 @@ export async function getWorkspace(req, res) {
 }
 
 export async function getStudentReviews(req, res) {
-  const studentId = req.params.studentId;
-  const student = await account(req, studentId);
+  const student = await account(req, req.params.studentId);
+  const studentId = idOf(student);
   if (
     student.preferences?.discoverable === false &&
     studentId !== req.actorId
@@ -224,9 +224,9 @@ export async function updateSettings(req, res) {
 }
 
 export async function createConnection(req, res) {
-  const other = text(req.body?.recipientId);
+  const recipient = await account(req, text(req.body?.recipientId));
+  const other = idOf(recipient);
   if (other === req.actorId) throw fail(400, 'Choose another student.');
-  const recipient = await account(req, other);
   if (recipient.preferences?.discoverable === false)
     throw fail(403, 'This student is not accepting new requests.');
   const match = getMatch(profileOf(req.account), profileOf(recipient));
@@ -252,8 +252,7 @@ export async function createConnection(req, res) {
   if (existing) {
     const updated = await portalModel.updateConnection(
       req.db,
-      existing._id,
-      existing.status,
+      existing,
       record,
     );
     if (!updated.modifiedCount)
@@ -285,20 +284,25 @@ export async function updateConnection(req, res) {
     throw fail(404, 'Connection not found.');
   const status = req.body?.status;
   if (status === 'closed' && record.status === 'accepted') {
-    await portalModel.updateConnection(req.db, record._id, 'accepted', {
+    const result = await portalModel.updateConnection(req.db, record, {
       status: 'closed',
     });
+    if (!result.modifiedCount)
+      throw fail(409, 'The connection changed. Please refresh.');
   } else if (
     status === 'cancelled' &&
     record.status === 'pending' &&
     record.senderId === req.actorId
   ) {
-    await portalModel.updateConnection(req.db, record._id, 'pending', {
+    const result = await portalModel.updateConnection(req.db, record, {
       status,
     });
+    if (!result.modifiedCount)
+      throw fail(409, 'This request has already been handled.');
   } else {
     if (
       record.recipientId !== req.actorId ||
+      record.senderId === req.actorId ||
       record.status !== 'pending' ||
       !['accepted', 'declined'].includes(status)
     )
@@ -311,12 +315,9 @@ export async function updateConnection(req, res) {
           'Your skills have changed. A mutual skill exchange is required.',
         );
     }
-    const result = await portalModel.updateConnection(
-      req.db,
-      record._id,
-      'pending',
-      { status },
-    );
+    const result = await portalModel.updateConnection(req.db, record, {
+      status,
+    });
     if (!result.modifiedCount)
       throw fail(409, 'This request has already been handled.');
     await notify(

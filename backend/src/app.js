@@ -7,6 +7,7 @@ import { apiNotFound, errorHandler } from './middleware/errorHandler.js';
 export function createApp() {
   const app = express();
 
+  app.use('/api/portal/profile', express.json({ limit: '192kb' }));
   app.use(express.json());
   app.use('/api/auth', authRoutes());
   app.use('/api/portal', portalRoutes());
