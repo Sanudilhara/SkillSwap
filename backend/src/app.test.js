@@ -23,7 +23,7 @@ test('GET /api/health returns HTTP 200 and the API status', async () => {
     });
   } finally {
     await new Promise((resolve, reject) => {
-      server.close((error) => error ? reject(error) : resolve());
+      server.close((error) => (error ? reject(error) : resolve()));
     });
   }
 });
