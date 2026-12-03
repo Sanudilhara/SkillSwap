@@ -26,8 +26,10 @@ export const sidebarGroups = [
   {
     title: 'Other',
     links: [
+      { label: 'Statistics', path: 'statistics', icon: 'statistics' },
       { label: 'Notifications', path: 'notifications', icon: 'notifications' },
       { label: 'Settings', path: 'settings', icon: 'gear' },
+      { label: 'Help & Support', path: 'help', icon: 'help' },
     ],
   },
 ];
