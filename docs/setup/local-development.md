@@ -11,6 +11,8 @@ if (!(Test-Path .env)) { Copy-Item .env.example .env }
 npm run dev
 ```
 
+Before starting, configure MONGODB_URI, MONGODB_DB, JWT_SECRET and APP_URL in backend/.env, as described in [the README](../../README.md). Allow your IP in Atlas Network Access.
+
 The API runs at http://127.0.0.1:4000. Nodemon restarts it after JavaScript changes.
 `PORT` is read from `backend/.env`, with 4000 as the default. Restart after editing `.env`.
 
@@ -25,13 +27,14 @@ npm run dev
 Open the URL printed by Vite, normally http://127.0.0.1:5173. If the port is busy,
 Vite selects the next available port. `npm start` is an alias for `npm run dev`
 in the frontend. Vite refreshes the page when source files change.
-The Home and About pages run independently of the API in Phase 1.
+Home and About remain public. Registration, login and all student features require the API and Atlas.
 
 ## Verify
 
 ```powershell
 Invoke-RestMethod http://127.0.0.1:4000/api/health
 npm --prefix backend test
+npm --prefix frontend test
 npm --prefix frontend run build
 ```
 
@@ -51,4 +54,4 @@ Press Ctrl+C in each server terminal to stop it.
 - If port 4000 is busy, stop the existing backend before starting it again, or
   choose a different PORT in backend/.env and restart the backend.
 - If PowerShell blocks `npm.ps1`, use `npm.cmd` in place of `npm`.
-- There is no database or account setup in this phase.
+- If authentication fails after an update, restart the backend and log in again. Ensure JWT_SECRET is at least 32 random characters and APP_URL matches the browser origin.

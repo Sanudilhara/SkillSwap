@@ -1,38 +1,11 @@
 # Public pages and navigation
 
-| Route | Component | Purpose |
-| --- | --- | --- |
-| `/` | HomePage.jsx | Landing page, explanation, and registration/login links. |
-| `/login` | LoginPage.jsx | Email/password form, register link, and forgot-password link. |
-| `/register` | RegisterPage.jsx | Name, email, password, and confirm-password form. |
-| `/forgot-password` | ForgotPasswordPage.jsx | Email form and return-to-login link. |
-| `/about` | AboutPage.jsx | Existing project introduction, linked from the footer. |
-| Other paths | App.jsx fallback | Missing-page message and home link. |
+Public navigation: Home, About, How It Works, Login, Register. Existing landing-page sections and the purple/pink visual design are preserved. Landing-page example matches remain explicitly illustrative marketing content and are never used as application records.
 
-Navigation uses React Router's BrowserRouter, Routes, Route, Link, and NavLink.
-Each page is a plain JavaScript function component with standard HTML and Tailwind CSS.
-Form messages use useState; inputs use native required, email, and password-length
-validation. Registration also checks that the passwords match.
+Registration calls /api/auth/register, then opens Login. Login calls /api/auth/login, then opens /app/dashboard. The /app/* boundary checks /api/auth/me before mounting private UI. The backend independently authenticates every portal request. /account redirects to the protected dashboard for compatibility.
 
-These pages do not implement authentication. Submissions show that account actions
-are unavailable; no account is created, no login session is opened, and no reset
-email is sent. Form values are not logged or saved to browser storage.
+Forgot Password calls the recovery endpoint; emailed links open /reset-password. SMTP must be configured for delivery.
 
-The header links to Home, Login, Register, and the landing page's How it works,
-Explore skills, and Community sections. Password recovery is linked from the login
-page and footer. The landing page's primary buttons link to registration.
+Authenticated sidebar: Dashboard, Discover Students, My Matches, My Profile, My Skills, Connection Requests, My Connections, Sessions, Messages, Reviews, Notifications, Settings, Logout.
 
-## Tailwind design
-
-- Tailwind CSS 4 and its official Vite plugin are installed as development dependencies.
-- `index.css` imports Tailwind and defines a few readable shared classes, including
-  `btn-primary`, `btn-secondary`, `form-input`, and `form-label`.
-- `Brand.jsx` shares the logo; `AuthLayout.jsx` shares the account-page layout.
-- Responsive grid/flex utilities stack content on small screens.
-- A soft purple/pink background, gradient buttons, rounded cards, and visible focus
-  states follow the supplied visual reference without external images or fonts.
-- The login page includes a show/hide password button with an accessible label.
-- Landing-page partners are clearly identified as illustrative profiles.
-
-Setup follows the [official Tailwind Vite guide](https://tailwindcss.com/docs/installation/using-vite).
-No TypeScript, UI kit, form library, or global state library is required.
+Components are standard function components using React state/effects, React Router and plain CSS/Tailwind. JWTs stay in HttpOnly cookies, not localStorage. There is no student switcher or client-side sample data. Optional dummy records can be inserted manually with the development seed command; they use the same authenticated API as registered accounts.
